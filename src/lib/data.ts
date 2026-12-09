@@ -344,6 +344,7 @@ export type DailyTopic = {
 };
 
 export type DailyReport = {
+  digestGallery?: { key: string; name: string }[];
   date: string;
   title: string;
   topics: DailyTopic[];

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   ContentUnavailableError,
   getActiveDigestGroups,
+  getDailyReport,
   getDigestImageFilePath,
 } from "@/lib/data";
 
@@ -27,13 +28,17 @@ export async function GET(_request: Request, { params }: RouteContext) {
   const match = /^([a-z0-9-]+)\.(avif|png)$/.exec(filename);
   if (
     !isValidDate(date) ||
-    !match ||
-    !getActiveDigestGroups(date).some((group) => group.key === match[1])
+    !match
   ) {
     return new NextResponse(null, { status: 404 });
   }
 
   try {
+    const known = getActiveDigestGroups(date).some((group) => group.key === match[1]);
+    if (!known && (!/^group-ranked-[a-f0-9]{16}$/.test(match[1]) ||
+        !getDailyReport(date).digestGallery?.slice(0, 5).some((group) => group.key === match[1]))) {
+      return new NextResponse(null, { status: 404 });
+    }
     const filePath = getDigestImageFilePath(date, filename);
     const handle = await fs.promises.open(filePath, "r");
     try {
