@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +9,7 @@ import {
   getAllDates,
   getDailyReport,
   getDigestImages,
+  getDigestImageFilePath,
   isRawishReport,
 } from "@/lib/data";
 import type { DailyReport } from "@/lib/data";
@@ -160,8 +162,13 @@ export default async function DailyPage({ params }: DailyPageProps) {
   const readyImages = images.filter((image) => image.exists);
   const digestValue =
     images.length > 0 ? `${readyImages.length}/${images.length}` : "未纳入";
-  const digestReadyLabel =
-    images.length > 0 ? `${readyImages.length}/${images.length} 已就绪` : "未纳入";
+  const gallery = (report.digestGallery ?? []).slice(0, 5).flatMap(({ key, name }) => {
+    if (!/^group[a-z0-9-]+$/.test(key)) return [];
+    const ext = ["avif", "png"].find((ext) =>
+      existsSync(getDigestImageFilePath(date, `${key}.${ext}`)),
+    );
+    return ext ? [{ key, name, src: `/digest-images/${date}/${key}.${ext}` }] : [];
+  });
   const reportNeedsRefine = isRawishReport(report);
   const dateIndex = allDates.indexOf(date);
   const previousDate = dateIndex > 0 ? allDates[dateIndex - 1] : null;
@@ -257,39 +264,30 @@ export default async function DailyPage({ params }: DailyPageProps) {
           <div>
             <h2 className="text-xl font-bold text-foreground">多群精华长图</h2>
             <p className="mt-1 text-sm text-foreground-muted">
-              当前按当期已归档社群展示；未纳入运营归档的群不参与统计。
+              按当日社群活跃度排名，只展示前五名中已发布的精华图。
             </p>
           </div>
           <span className="mono-num text-sm text-foreground-muted">
-            {digestReadyLabel}
+            {gallery.length} 张
           </span>
         </div>
 
-        {images.length > 0 ? (
+        {gallery.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2">
-            {images.map((img) => (
+            {gallery.map((img) => (
               <div
                 key={img.key}
-                className={`glass-card card-hover overflow-hidden hover:border-white/[0.14] ${
-                  img.exists ? "" : "border-danger/20 bg-danger/[0.04]"
-                }`}
+                className="glass-card card-hover overflow-hidden hover:border-white/[0.14]"
               >
                 <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3">
                   <span className="text-sm font-semibold text-accent">
                     {img.name}
                   </span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                      img.exists
-                        ? "bg-success/10 text-success"
-                        : "bg-danger/10 text-danger"
-                    }`}
-                  >
-                    {img.exists ? "已生成" : "缺失"}
+                  <span className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
+                    已生成
                   </span>
                 </div>
 
-                {img.exists ? (
                   <a href={img.src} target="_blank" rel="noopener noreferrer">
                     <div className="max-h-[760px] overflow-hidden bg-background">
                       <Image
@@ -302,17 +300,13 @@ export default async function DailyPage({ params }: DailyPageProps) {
                       />
                     </div>
                   </a>
-                ) : (
-                  <div className="flex min-h-[260px] items-center justify-center px-6 text-center text-sm leading-7 text-foreground-muted">
-                    这一群的精华图片还没有进入网站素材目录。补齐后会自动出现在本期。
-                  </div>
-                )}
+
               </div>
             ))}
           </div>
         ) : (
           <div className="glass-card px-6 py-10 text-center text-sm leading-7 text-foreground-muted">
-            这一期早于群精华运营归档体系纳入时间，暂不参与统计。
+            本期活跃度前五的社群暂无已发布的精华图。
           </div>
         )}
       </section>
