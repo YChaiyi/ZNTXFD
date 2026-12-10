@@ -1,0 +1,64 @@
+.home {
+  --gold: #fcd535;
+  --line: #2b3139;
+  --muted: #a2aab5;
+  color: #eaecef;
+  font-variant-numeric: tabular-nums;
+}
+.home a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.home small, .home dt { color: var(--muted); font-size: 12px; }
+.lead, .columns, .features { display: grid; gap: 28px; }
+.lead { grid-template-columns: 1fr 1fr; align-items: center; padding: 20px 0 32px; }
+.hero, .board, .columns > * { min-width: 0; }
+.dateline, .heading, .caption, .score { display: flex; align-items: center; gap: 12px; }
+.dateline { font-size: 13px; font-weight: 600; }
+.dateline i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.dateline time, .hero p, .caption { color: var(--muted); }
+.hero h1 { margin: 18px 0 12px; font-size: clamp(38px, 4.4vw, 70px); line-height: 1.1; font-weight: 800; letter-spacing: -.045em; }
+.hero em { font-style: normal; color: var(--gold); }
+.hero p { max-width: 38em; line-height: 1.65; }
+.primary { display: inline-flex; align-items: center; gap: 34px; margin: 18px 0; padding: 10px 18px; border-radius: 7px; color: #181a20; background: var(--gold); font-weight: 700; }
+.metrics, .totals { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+.metrics { grid-template-columns: repeat(3,1fr); max-width: 480px; }
+.home dd { font-size: 22px; font-weight: 650; }
+.board { border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px 12px; background: #181a20; }
+.heading { justify-content: space-between; margin-bottom: 14px; }
+.heading h2 { font-size: clamp(18px,2vw,24px); font-weight: 700; letter-spacing: -.035em; }
+.heading a, .caption { font-size: 12px; }
+.heading a { color: var(--gold); }
+.caption { justify-content: space-between; padding: 6px 0; }
+.rank { display: grid; grid-template-columns: 26px minmax(0,1fr) 48px 12px; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.rank strong, .entry strong, .score strong { font-size: 14px; font-weight: 600; }
+.rank img { width: 48px; height: 34px; border-radius: 4px; object-fit: cover; object-position: top; }
+.number { font-family: monospace; color: var(--gold); }
+.rank > :last-child { color: var(--muted); }
+.section { padding: 24px 0; border-top: 1px solid var(--line); }
+.features { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.features a { padding: 18px; background: #181a20; border: 1px solid var(--line); border-radius: 10px; }
+.features b { color: var(--gold); margin-right: 8px; }
+.features h3 { font-size: 17px; font-weight: 650; margin: 10px 0; }
+.features p { color: var(--muted); font-size: 14px; margin-bottom: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.columns { grid-template-columns: minmax(0, 1.7fr) minmax(0,1fr); }
+.archive, .archiveHead { display: grid; grid-template-columns: minmax(0,1fr) 64px 64px 40px; gap: 10px; align-items: center; text-align: right; }
+.archiveHead, .caption { color: var(--muted); font-size: 12px; }
+.archive { border-top: 1px solid var(--line); font-size: 14px; padding: 10px 0; }
+.archiveHead { padding-bottom: 8px; }
+.archive > :first-child, .archiveHead > :first-child { text-align: left; }
+.archive strong, .entry small { display: block; }
+.entry, .score { display: block; padding: 11px 0; border-top: 1px solid var(--line); }
+.entry small { margin-top: 4px; }
+.score { display: flex; }
+.score small { width: 20px; }
+.score b { margin-left: auto; }
+.home a:not(.primary):hover { color: var(--gold); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tags a { border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 13px; }
+.totals { grid-template-columns: repeat(6,minmax(0,1fr)); }
+@media(max-width: 800px) {
+  .lead,.columns { grid-template-columns: 1fr; gap: 20px; }
+  .lead { padding-top: 0; padding-bottom: 20px; }
+  .features { grid-template-columns: 1fr; gap: 8px; }
+  .board { padding: 16px; }
+  .totals { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .archive,.archiveHead { grid-template-columns: minmax(0,1fr) 40px 50px 28px; gap: 6px; }
+}
