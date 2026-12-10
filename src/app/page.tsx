@@ -5,6 +5,7 @@ import {
   getDailyIndex,
   getDailyReport,
   getDigestStatus,
+  getRankedDigestGallery,
   getKnowledgeTopics,
   getQuestionItems,
   getTokenRankData,
@@ -14,7 +15,6 @@ import { getTokenRankLeaderboard } from "@/lib/tokenRankStore";
 import type {
   DailyIndexItem,
   DailyReport,
-  DigestImage,
   KnowledgeTopic,
   TrustedKnowledgeItem,
 } from "@/lib/data";
@@ -106,13 +106,12 @@ function DigestCard({
   report,
   index,
 }: {
-  image: DigestImage;
+  image: ReturnType<typeof getRankedDigestGallery>[number];
   date: string;
   report: DailyReport;
   index: number;
 }) {
   const topic = report.topics[index % Math.max(report.topics.length, 1)];
-  const progress = image.exists ? 100 : 0;
   const previewTags = topic?.tags.slice(0, 2) ?? [];
 
   return (
@@ -121,7 +120,6 @@ function DigestCard({
       className="group overflow-hidden rounded-[14px] border border-white/[0.07] bg-[#16161b] shadow-[0_1px_2px_rgba(0,0,0,0.4)] transition-all duration-200 hover:-translate-y-1 hover:border-accent/60 hover:shadow-[0_22px_44px_-20px_rgba(0,0,0,0.85)]"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#3a2410] to-[#15130f]">
-        {image.exists ? (
           <Image
             src={image.src}
             alt={`${image.name} ${formatDate(date)} 群精华`}
@@ -130,20 +128,13 @@ function DigestCard({
             unoptimized
             className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.07]"
           />
-        ) : null}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(255,106,0,0.16),rgba(9,9,11,0.35)_70%)] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
         <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-b from-transparent to-[#09090b]/85" />
         <span className="absolute left-2 top-2 rounded-md border border-white/[0.16] bg-[#09090b]/75 px-2 py-1 text-[11px] font-bold text-white backdrop-blur">
-          {image.label}
+          {image.name.replace(/^智能体先锋队[—\s-]*/, "") || image.name}
         </span>
-        <span
-          className={`absolute right-2 top-2 rounded-md border px-2 py-1 text-[11px] font-bold backdrop-blur ${
-            image.exists
-              ? "border-success/40 bg-[#09090b]/75 text-success"
-              : "border-danger/40 bg-[#09090b]/75 text-danger"
-          }`}
-        >
-          {image.exists ? "已生成" : "待补齐"}
+        <span className="absolute right-2 top-2 rounded-md border border-success/40 bg-[#09090b]/75 px-2 py-1 text-[11px] font-bold text-success backdrop-blur">
+          已生成
         </span>
         <span className="absolute bottom-2 right-2 rounded-md bg-[#09090b]/85 px-2 py-1 text-xs font-bold text-white">
           {compactNumber(report.stats.total_messages)}
@@ -157,7 +148,7 @@ function DigestCard({
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15">
           <div
             className="h-full rounded-r bg-gradient-to-r from-accent to-accent-light"
-            style={{ width: `${progress}%` }}
+            style={{ width: "100%" }}
           />
         </div>
       </div>
@@ -280,7 +271,7 @@ export default async function Home() {
   const reports = dailyCards.map((card) => getDailyReport(card.date));
   const latest = dailyCards[0] ?? null;
   const latestReport = reports[0] ?? null;
-  const digestStatus = latest ? getDigestStatus(latest.date) : null;
+  const gallery = latest && latestReport ? getRankedDigestGallery(latest.date, latestReport) : [];
   const topics = getKnowledgeTopics();
   const trustedItems = getTrustedKnowledgeItems().filter((item) => item.rating === "AAA");
   const questions = getQuestionItems();
@@ -304,7 +295,7 @@ export default async function Home() {
 
   return (
     <section className="relative overflow-hidden">
-      {dailyCards.length === 0 || !latest || !latestReport || !digestStatus ? (
+      {dailyCards.length === 0 || !latest || !latestReport ? (
         <div className="glass-card relative px-5 py-12 text-center text-sm text-foreground-muted">
           暂无可展示内容
         </div>
@@ -320,7 +311,7 @@ export default async function Home() {
               {latestTopics.slice(0, 2).map((topic) => topic.title).join(" · ")}
             </div>
             <span className="rounded-full border border-success/30 bg-success/15 px-3 py-1 text-xs font-black text-success">
-              {digestStatus.readyCount}/{digestStatus.totalCount} 群精华
+              {gallery.length} 张群精华
             </span>
             <Link
               href={`/daily/${latest.date}`}
@@ -349,13 +340,13 @@ export default async function Home() {
 
               <section>
                 <SectionTitle
-                  title={`今日${digestStatus.totalCount}群精华`}
+                  title="今日精华"
                   meta={formatDate(latest.date)}
                   href={`/daily/${latest.date}`}
                   cta="全部日报 →"
                 />
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-                  {digestStatus.images.map((image, index) => (
+                  {gallery.map((image, index) => (
                     <DigestCard
                       key={image.key}
                       image={image}
