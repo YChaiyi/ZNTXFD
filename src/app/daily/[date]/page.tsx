@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +8,7 @@ import {
   getAllDates,
   getDailyReport,
   getDigestImages,
-  getDigestImageFilePath,
+  getRankedDigestGallery,
   isRawishReport,
 } from "@/lib/data";
 import type { DailyReport } from "@/lib/data";
@@ -162,13 +161,7 @@ export default async function DailyPage({ params }: DailyPageProps) {
   const readyImages = images.filter((image) => image.exists);
   const digestValue =
     images.length > 0 ? `${readyImages.length}/${images.length}` : "未纳入";
-  const gallery = (report.digestGallery ?? []).slice(0, 5).flatMap(({ key, name }) => {
-    if (!/^group[a-z0-9-]+$/.test(key)) return [];
-    const ext = ["avif", "png"].find((ext) =>
-      existsSync(getDigestImageFilePath(date, `${key}.${ext}`)),
-    );
-    return ext ? [{ key, name, src: `/digest-images/${date}/${key}.${ext}` }] : [];
-  });
+  const gallery = getRankedDigestGallery(date, report);
   const reportNeedsRefine = isRawishReport(report);
   const dateIndex = allDates.indexOf(date);
   const previousDate = dateIndex > 0 ? allDates[dateIndex - 1] : null;

@@ -639,6 +639,16 @@ export function getActiveDigestGroups(date: string): DigestGroup[] {
   return DIGEST_GROUPS.filter((group) => date >= group.activeFrom);
 }
 
+export function getRankedDigestGallery(date: string, report: DailyReport) {
+  return (report.digestGallery ?? []).slice(0, 5).flatMap(({ key, name }) => {
+    if (!/^group[a-z0-9-]+$/.test(key)) return [];
+    const ext = ["avif", "png"].find((ext) =>
+      fs.existsSync(getDigestImageFilePath(date, `${key}.${ext}`)),
+    );
+    return ext ? [{ key, name, src: `/digest-images/${date}/${key}.${ext}` }] : [];
+  });
+}
+
 export function getDigestImages(date: string): DigestImage[] {
   const paths = requireContentPaths();
   const dir = safeResolve(paths.imageRoot, date);
